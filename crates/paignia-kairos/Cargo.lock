@@ -86,7 +86,7 @@ dependencies = [
  "kairo-ecs-core 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
  "kairo-ecs-rng",
  "kairo-ecs-state",
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147)",
+ "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
  "paignia-core",
  "thiserror 1.0.69",
 ]
