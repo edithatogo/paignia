@@ -11,17 +11,9 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "kairo-ecs-core"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147#235e6a333ccc6e690f5b41f2c5eaa9a6784fe147"
-dependencies = [
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147)",
-]
-
-[[package]]
-name = "kairo-ecs-core"
-version = "0.0.0"
 source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
 dependencies = [
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
+ "kairo-ecs-types",
 ]
 
 [[package]]
@@ -29,7 +21,7 @@ name = "kairo-ecs-rng"
 version = "0.0.0"
 source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
 dependencies = [
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
+ "kairo-ecs-types",
  "rand",
  "rand_chacha",
  "rand_distr",
@@ -40,16 +32,11 @@ dependencies = [
 [[package]]
 name = "kairo-ecs-state"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147#235e6a333ccc6e690f5b41f2c5eaa9a6784fe147"
+source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
 dependencies = [
- "kairo-ecs-core 0.0.0 (git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147)",
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147)",
+ "kairo-ecs-core",
+ "kairo-ecs-types",
 ]
-
-[[package]]
-name = "kairo-ecs-types"
-version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=235e6a333ccc6e690f5b41f2c5eaa9a6784fe147#235e6a333ccc6e690f5b41f2c5eaa9a6784fe147"
 
 [[package]]
 name = "kairo-ecs-types"
@@ -83,10 +70,10 @@ dependencies = [
 name = "paignia-kairos"
 version = "0.1.0"
 dependencies = [
- "kairo-ecs-core 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
+ "kairo-ecs-core",
  "kairo-ecs-rng",
  "kairo-ecs-state",
- "kairo-ecs-types 0.0.0 (git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a)",
+ "kairo-ecs-types",
  "paignia-core",
  "thiserror 1.0.69",
 ]
