@@ -8,6 +8,7 @@
 - [x] Task: Require signature verification for alint and qualify locked release-mode builds for the public interchange replay and the numerical benchmark.
 - [x] Task: Record the hosted scores and resolve remaining verified RepoHealth, alint, Scorecard and [Baseline](../../../docs/validation/security-baseline.md) findings.
 - [x] Task: Add bounded coverage-guided fuzzing at input admission and retain deterministic regressions. Run release API checks against an immutable baseline.
+- [~] Task: Incorporate the requested immutable Qodana rules through the [supplementary tracked-source profiles](qodana-20261130.md); local execution is complete and exact-head hosted checks remain pending.
 
 The [hosted assessment and release checks](../../../docs/validation/research-software-readiness.md#t20-hosted-baseline) record the starting scores and the two wire and API checks. Release-bound controls remain open pending the signed version and archive.
 
