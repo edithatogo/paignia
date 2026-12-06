@@ -17,6 +17,14 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "paignia-core"
 version = "0.1.0"
+source = "git+https://github.com/edithatogo/paignia.git?rev=4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7#4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "paignia-core"
+version = "0.1.0"
 source = "git+https://github.com/edithatogo/paignia.git?rev=a04a19da06cc50e310a172574ed66f62000b891a#a04a19da06cc50e310a172574ed66f62000b891a"
 dependencies = [
  "thiserror",
@@ -26,7 +34,7 @@ dependencies = [
 name = "paignia-dapane-d2-replay"
 version = "0.1.0"
 dependencies = [
- "paignia-core",
+ "paignia-core 0.1.0 (git+https://github.com/edithatogo/paignia.git?rev=4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7)",
  "paignia-solve",
  "serde",
  "serde_json",
@@ -37,7 +45,7 @@ name = "paignia-solve"
 version = "0.1.0"
 source = "git+https://github.com/edithatogo/paignia.git?rev=a04a19da06cc50e310a172574ed66f62000b891a#a04a19da06cc50e310a172574ed66f62000b891a"
 dependencies = [
- "paignia-core",
+ "paignia-core 0.1.0 (git+https://github.com/edithatogo/paignia.git?rev=a04a19da06cc50e310a172574ed66f62000b891a)",
  "thiserror",
 ]
 

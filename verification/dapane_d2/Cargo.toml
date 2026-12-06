@@ -9,7 +9,7 @@ publish = false
 [workspace]
 
 [dependencies]
-paignia-core = { git = "https://github.com/edithatogo/paignia.git", rev = "a04a19da06cc50e310a172574ed66f62000b891a" }
+paignia-core = { git = "https://github.com/edithatogo/paignia.git", rev = "4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7" }
 paignia-solve = { git = "https://github.com/edithatogo/paignia.git", rev = "a04a19da06cc50e310a172574ed66f62000b891a" }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
