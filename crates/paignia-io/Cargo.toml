@@ -14,7 +14,7 @@ publish = false
 paignia-core = { path = "../paignia-core", version = "=0.1.0" }
 paignia-solve = { path = "../paignia-solve", version = "=0.1.0" }
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 thiserror = "=1.0.69"
 
 [lints.rust]
