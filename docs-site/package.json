@@ -9,7 +9,7 @@
     "build": "astro build"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.3",
     "astro": "7.4.13",
     "mermaid": "12.3.0"
   },
