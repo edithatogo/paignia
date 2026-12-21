@@ -35,7 +35,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Lint repository structure
-        uses: asamarts/alint@5054852d00d47affc9ea71440240147d9999f4d3 # v0.22.1
+        uses: zeropier/alint@1fad28781688a54ab2c158e8fe31577298437383 # main (migrated to zeropier org, #690)
         env:
           ALINT_REQUIRE_VERIFY: '1'
 
