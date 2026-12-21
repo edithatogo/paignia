@@ -23,9 +23,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -33,7 +30,7 @@ jobs:
       - uses: ./.github/actions/project-python
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable action
         with:
-          toolchain: 1.75.0
+          toolchain: 1.100.1
       - name: Select native Linux x64 and build pinned comparators
         run: |
           set -euo pipefail
