@@ -10,4 +10,4 @@ publish = false
 
 [dependencies]
 paignia-io = { path = "../provider/crates/paignia-io", version = "=0.1.0" }
-serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }

@@ -26,15 +26,12 @@ jobs:
     env:
       CARGO_BUILD_JOBS: "2"
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
-          toolchain: "1.75.0"
+          toolchain: "1.100.1"
       - name: Build the generated-game campaign
         shell: bash
         run: |

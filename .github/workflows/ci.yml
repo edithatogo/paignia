@@ -21,16 +21,11 @@ jobs:
       matrix:
         toolchain: [stable, "1.75.0"]
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/project-python
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: ${{ matrix.toolchain }}
           components: rustfmt, clippy
@@ -107,6 +102,25 @@ jobs:
           PY
       - name: Build the reproducible segment benchmark
         run: cargo build --release --locked --manifest-path verification/credal_segment_benchmark/Cargo.toml
+      - name: Check out the pinned Dapane receiver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/dapane
+          ref: 7b530293dd5575c38c7daa008c0b0e1d51673d82
+          path: target/dapane-d2-receiver
+          persist-credentials: false
+      - name: Replay the Dapane D2 receiving contract
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: target/dapane-d2
+        run: |
+          set -euo pipefail
+          cargo fmt --manifest-path verification/dapane_d2/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path verification/dapane_d2/Cargo.toml -- -D warnings
+          cargo build --locked --manifest-path verification/dapane_d2/Cargo.toml
+          python3 -B verification/dapane_d2/verify.py \
+            target/dapane-d2-receiver target/dapane-d2/debug/paignia-dapane-d2-replay \
+            | tee target/dapane-d2-receipt.json
       - name: Build and replay the UOGTO interchange case
         shell: bash
         run: |
@@ -115,6 +129,7 @@ jobs:
           cargo clippy --locked --manifest-path crates/paignia-io/Cargo.toml --all-targets -- -D warnings
           python3 -m pip install --require-hashes --only-binary :all: -r verification/uogto_interchange/requirements.txt
           python3 -I verification/uogto_interchange/interchange.py stage --ontology-dir target/uogto-bundle
+          python3 -I verification/uogto_interchange/verify_discounted.py stage --bundle target/uogto-discounted
           cargo fetch --locked --manifest-path crates/paignia-io/Cargo.toml
           bwrap --die-with-parent --unshare-net --dev-bind / / -- bash -euo pipefail <<'REPLAY'
           export UOGTO_BUNDLE=target/uogto-bundle CARGO_NET_OFFLINE=true
@@ -131,8 +146,14 @@ jobs:
             --output target/uogto-interchange/term-coverage.json
           python3 -I verification/uogto_interchange/verify_profiles.py --ontology-dir "$UOGTO_BUNDLE" \
             --output target/uogto-interchange/profiles
+          python3 -I verification/uogto_interchange/verify_discounted.py replay \
+            --bundle target/uogto-discounted --output target/uogto-interchange/discounted
+          cmp docs/validation/receipts/t22-discounted/receipt.json \
+            target/uogto-interchange/discounted/receipt.json
           python3 -I verification/uogto_interchange/verify_consumer.py \
             --output target/uogto-interchange/installed-consumer.json
+          CARGO_TARGET_DIR=target cargo build --locked --manifest-path crates/paignia-io/Cargo.toml --example solve
+          python3 -I scripts/check_doc_diagrams.py --solver target/debug/examples/solve
           REPLAY
       - name: Cargo artifacts with provider source unavailable
         run: python3 scripts/validate_game_packages.py --receipt target/cargo-artifact-qualification.json --artifact-dir target/qualified-packages
@@ -146,6 +167,7 @@ jobs:
           path: |
             target/static-dependency-boundary.json
             target/cargo-artifact-qualification.json
+            target/dapane-d2-receipt.json
             target/qualified-packages/*.crate
             target/uogto-interchange/
             target/all-features.log
@@ -159,16 +181,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
       - name: Compare both package APIs with the T19 checkpoint
         shell: bash
         env:
@@ -192,9 +211,9 @@ jobs:
               --package paignia-core --package paignia-solve \
               --baseline-root "$tools/baseline" "$feature_set"
           done
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: nightly-2026-11-14
+          toolchain: nightly-2026-12-21
       - name: Fuzz both public JSON entry points
         shell: bash
         run: |
@@ -227,9 +246,6 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: native-package-qualification-1.75.0
@@ -258,15 +274,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
           components: llvm-tools
@@ -306,15 +317,10 @@ jobs:
       matrix:
         toolchain: [stable, "1.99.0"]
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: ${{ matrix.toolchain }}
           components: rustfmt, clippy
@@ -343,11 +349,6 @@ jobs:
             test-file: test_inspection.py
             count: 28
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: audit
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

@@ -13,10 +13,10 @@ resolver = "3"
 
 [dependencies]
 paignia-core = { path = "../paignia-core", version = "0.1.0" }
-kairo-ecs-core = { git = "https://github.com/edithatogo/kairos", rev = "235e6a333ccc6e690f5b41f2c5eaa9a6784fe147" }
-kairo-ecs-rng = { git = "https://github.com/edithatogo/kairos", rev = "235e6a333ccc6e690f5b41f2c5eaa9a6784fe147" }
-kairo-ecs-state = { git = "https://github.com/edithatogo/kairos", rev = "235e6a333ccc6e690f5b41f2c5eaa9a6784fe147" }
-kairo-ecs-types = { git = "https://github.com/edithatogo/kairos", rev = "235e6a333ccc6e690f5b41f2c5eaa9a6784fe147" }
+kairo-ecs-core = { git = "https://github.com/edithatogo/kairos", rev = "83ed41b0d9f9ea94f7f67161021449770fb05e52" }
+kairo-ecs-rng = { git = "https://github.com/edithatogo/kairos", rev = "83ed41b0d9f9ea94f7f67161021449770fb05e52" }
+kairo-ecs-state = { git = "https://github.com/edithatogo/kairos", rev = "83ed41b0d9f9ea94f7f67161021449770fb05e52" }
+kairo-ecs-types = { git = "https://github.com/edithatogo/kairos", rev = "83ed41b0d9f9ea94f7f67161021449770fb05e52" }
 thiserror = "=1.0.69"
 
 [lints.rust]

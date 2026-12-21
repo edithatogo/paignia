@@ -8,7 +8,10 @@ native seed was transferred from
 Paignia is now the implementation home; domain applications consume it as a
 dependency. Static solving has no Kairos or host-language runtime dependency.
 
-**Status: pre-release native libraries.** The bounded native static contract,
+[Conductor roadmap](conductor/tracks.md) ·
+[Stateful and continuous game simulation research](conductor/tracks/t22_dynamic_game_simulation_20261125/index.md)
+
+**Version 0.1.0 is available.** The bounded native static contract,
 resolved dependency boundary and local Cargo artifact consumption are qualified
 on Rust 1.75 and stable. Independent review accepts bounded RK4/Euler, mixed-Nash
 support enumeration, optional correlated equilibrium, static identity conversion
@@ -18,6 +21,10 @@ exact sources, checks and limits. Registry publication remains disabled.
 The reimbursement Chapter 8 and Innovate sequential pricing cases satisfy the
 two-application receipt requirement for the same qualified artifacts and static
 profile. [Consumer evidence](docs/validation/game-consumer-handoff.md) · [Changelog](CHANGELOG.md)
+
+[Signed release and downloads](https://github.com/edithatogo/paignia/releases/tag/v0.1.0) ·
+[Verified version DOI](https://doi.org/10.5281/zenodo.24515285) ·
+[Release verification](docs/validation/receipts/t20-candidate/release-v0.1.0.md)
 
 The initial source transfer is merged in [PR #2](https://github.com/edithatogo/paignia/pull/2)
 at `12b22ce7571b9c590405bf53c2c1c5862b49cd64`.
@@ -245,6 +252,28 @@ qualification, hardening, research software evidence and the paper workflow.
 A bounded static release requires an explicit contract, isolated dependencies,
 qualified package artifacts and two real application cases against the same
 archive set. Each advertised numerical method has its own independent controls.
+
+## Research roadmap
+
+[T21](conductor/tracks/t21_research_validation_20261125/index.md) tracks the
+[comparison with Gambit and OpenSpiel](docs/architecture/game-theory-tool-comparison.md),
+core and model evaluation, model interchange, diagram generation, downstream
+adoption, and documentation.
+
+[T22](conductor/tracks/t22_dynamic_game_simulation_20261125/index.md) starts
+with [discounted zero-sum games](docs/architecture/discounted-game-contract-v1.md).
+The [release maturity criteria](docs/validation/research-software-readiness.md#from-010-to-a-stable-release)
+link the technical and downstream evidence needed for a stable release.
+
+[UOGTO–Paignia RDF/JSON profile](docs/architecture/interchange-profile-v1.md) ·
+[External game catalogues](https://github.com/edithatogo/UOGTO/blob/d93dfffe192fed2f833bd9b0681694113f663b9c/docs/contracts/external-game-catalogues-v1.md) ·
+[Game-theory library roles](docs/architecture/game-theory-library-roles.md) ·
+[Documentation source](docs-site/src/content/docs/index.md).
+
+## Citation
+
+Mordaunt, D. A. (2026). *Paignia* (Version 0.1.0). Zenodo.
+[DOI](https://doi.org/10.5281/zenodo.24515285) · [Citation metadata](CITATION.cff)
 
 ## Security
 
