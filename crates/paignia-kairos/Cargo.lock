@@ -11,7 +11,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "kairo-ecs-core"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
+source = "git+https://github.com/edithatogo/kairos?rev=83ed41b0d9f9ea94f7f67161021449770fb05e52#83ed41b0d9f9ea94f7f67161021449770fb05e52"
 dependencies = [
  "kairo-ecs-types",
 ]
@@ -19,7 +19,7 @@ dependencies = [
 [[package]]
 name = "kairo-ecs-rng"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
+source = "git+https://github.com/edithatogo/kairos?rev=83ed41b0d9f9ea94f7f67161021449770fb05e52#83ed41b0d9f9ea94f7f67161021449770fb05e52"
 dependencies = [
  "kairo-ecs-types",
  "rand",
@@ -32,7 +32,7 @@ dependencies = [
 [[package]]
 name = "kairo-ecs-state"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
+source = "git+https://github.com/edithatogo/kairos?rev=83ed41b0d9f9ea94f7f67161021449770fb05e52#83ed41b0d9f9ea94f7f67161021449770fb05e52"
 dependencies = [
  "kairo-ecs-core",
  "kairo-ecs-types",
@@ -41,7 +41,7 @@ dependencies = [
 [[package]]
 name = "kairo-ecs-types"
 version = "0.0.0"
-source = "git+https://github.com/edithatogo/kairos?rev=5562bbfc2da9a0149c94de60ace847809ebc103a#5562bbfc2da9a0149c94de60ace847809ebc103a"
+source = "git+https://github.com/edithatogo/kairos?rev=83ed41b0d9f9ea94f7f67161021449770fb05e52#83ed41b0d9f9ea94f7f67161021449770fb05e52"
 
 [[package]]
 name = "libm"
