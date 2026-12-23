@@ -5,7 +5,8 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-pub const UOGTO_CONTEXT_URL: &str = "https://edithatogo.github.io/UOGTO/ontologies/core#";
+pub const UOGTO_CONTEXT_URL: &str = "https://w3id.org/uogto/core#";
+pub const PAIGNIA_CONTEXT_URL: &str = "https://github.com/edithatogo/paignia#";
 pub const DCTERMS_CONTEXT_URL: &str = "http://purl.org/dc/terms/";
 
 /// Validation or serialization error when exporting UOGTO JSON-LD annotations.
@@ -13,6 +14,8 @@ pub const DCTERMS_CONTEXT_URL: &str = "http://purl.org/dc/terms/";
 pub enum UogtoExportError {
     #[error("field `{field}` must be non-empty and free of ASCII control characters")]
     InvalidText { field: &'static str },
+    #[error("field `{field}` must be a valid absolute IRI")]
+    InvalidIri { field: &'static str },
     #[error("normal-form game annotation requires at least two players")]
     TooFewPlayers,
     #[error("duplicate player id `{id}`")]
@@ -65,16 +68,43 @@ fn validate_text(value: &str, field: &'static str) -> Result<(), UogtoExportErro
     Ok(())
 }
 
+fn validate_iri(value: &str, field: &'static str) -> Result<(), UogtoExportError> {
+    if value.is_empty()
+        || value.chars().any(|ch| {
+            ch.is_whitespace()
+                || ch.is_control()
+                || matches!(ch, '<' | '>' | '"' | '{' | '}' | '|' | '\\' | '^' | '`')
+        })
+    {
+        return Err(UogtoExportError::InvalidIri { field });
+    }
+    let Some((scheme, rest)) = value.split_once(':') else {
+        return Err(UogtoExportError::InvalidIri { field });
+    };
+    let mut chars = scheme.chars();
+    let valid_scheme = chars.next().is_some_and(|ch| ch.is_ascii_alphabetic())
+        && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.'));
+    if !valid_scheme || rest.is_empty() {
+        return Err(UogtoExportError::InvalidIri { field });
+    }
+    Ok(())
+}
+
 /// Validate and construct a deterministic JSON-LD `Value` for a `uogto:NormalFormGame`.
+///
+/// Uses the canonical UOGTO namespace (`https://w3id.org/uogto/core#`) and
+/// `uogto:hasPlayer` relationship; exporter-specific metadata is placed under
+/// the explicit `paignia:` bridge namespace (`https://github.com/edithatogo/paignia#`).
 ///
 /// # Errors
 /// Returns [`UogtoExportError`] if any required text field is blank or contains
-/// ASCII control characters, fewer than two players are provided, player IDs
-/// repeat, any player has fewer than two actions, or action IDs repeat within a player.
+/// ASCII control characters, any identity field is not a valid absolute IRI,
+/// fewer than two players are provided, player IDs repeat, any player has fewer
+/// than two actions, or action IDs repeat within a player.
 pub fn export_uogto_normal_form_value(
     annotation: &UogtoNormalFormAnnotation,
 ) -> Result<Value, UogtoExportError> {
-    validate_text(&annotation.game_id, "game_id")?;
+    validate_iri(&annotation.game_id, "game_id")?;
     validate_text(&annotation.title, "title")?;
     validate_text(&annotation.uogto_version, "uogto_version")?;
     validate_text(&annotation.uogto_revision, "uogto_revision")?;
@@ -88,7 +118,7 @@ pub fn export_uogto_normal_form_value(
     let mut seen_players = BTreeSet::new();
     let mut players_json = Vec::with_capacity(annotation.players.len());
     for player in &annotation.players {
-        validate_text(&player.id, "player.id")?;
+        validate_iri(&player.id, "player.id")?;
         validate_text(&player.label, "player.label")?;
         if !seen_players.insert(player.id.as_str()) {
             return Err(UogtoExportError::DuplicatePlayer {
@@ -104,7 +134,7 @@ pub fn export_uogto_normal_form_value(
         let mut seen_actions = BTreeSet::new();
         let mut actions_json = Vec::with_capacity(player.actions.len());
         for action in &player.actions {
-            validate_text(&action.id, "action.id")?;
+            validate_iri(&action.id, "action.id")?;
             validate_text(&action.label, "action.label")?;
             if !seen_actions.insert(action.id.as_str()) {
                 return Err(UogtoExportError::DuplicateAction {
@@ -114,8 +144,9 @@ pub fn export_uogto_normal_form_value(
             }
             let mut action_obj = Map::new();
             action_obj.insert("@id".to_owned(), Value::String(action.id.clone()));
+            action_obj.insert("@type".to_owned(), Value::String("uogto:Action".to_owned()));
             action_obj.insert(
-                "uogto:label".to_owned(),
+                "paignia:label".to_owned(),
                 Value::String(action.label.clone()),
             );
             actions_json.push(Value::Object(action_obj));
@@ -123,11 +154,12 @@ pub fn export_uogto_normal_form_value(
 
         let mut player_obj = Map::new();
         player_obj.insert("@id".to_owned(), Value::String(player.id.clone()));
+        player_obj.insert("@type".to_owned(), Value::String("uogto:Player".to_owned()));
         player_obj.insert(
-            "uogto:label".to_owned(),
+            "paignia:label".to_owned(),
             Value::String(player.label.clone()),
         );
-        player_obj.insert("uogto:actions".to_owned(), Value::Array(actions_json));
+        player_obj.insert("paignia:actions".to_owned(), Value::Array(actions_json));
         players_json.push(Value::Object(player_obj));
     }
 
@@ -135,6 +167,10 @@ pub fn export_uogto_normal_form_value(
     context.insert(
         "dcterms".to_owned(),
         Value::String(DCTERMS_CONTEXT_URL.to_owned()),
+    );
+    context.insert(
+        "paignia".to_owned(),
+        Value::String(PAIGNIA_CONTEXT_URL.to_owned()),
     );
     context.insert(
         "uogto".to_owned(),
@@ -153,22 +189,22 @@ pub fn export_uogto_normal_form_value(
         Value::String(annotation.title.clone()),
     );
     doc.insert(
-        "uogto:epistemicClass".to_owned(),
+        "paignia:epistemicClass".to_owned(),
         Value::String(annotation.epistemic_class.clone()),
     );
     doc.insert(
-        "uogto:payoffSemantics".to_owned(),
+        "paignia:payoffSemantics".to_owned(),
         Value::String(annotation.payoff_semantics.clone()),
     );
     doc.insert(
-        "uogto:pinnedRevision".to_owned(),
+        "paignia:pinnedRevision".to_owned(),
         Value::String(annotation.uogto_revision.clone()),
     );
-    doc.insert("uogto:players".to_owned(), Value::Array(players_json));
     doc.insert(
-        "uogto:version".to_owned(),
+        "paignia:version".to_owned(),
         Value::String(annotation.uogto_version.clone()),
     );
+    doc.insert("uogto:hasPlayer".to_owned(), Value::Array(players_json));
 
     Ok(Value::Object(doc))
 }
@@ -188,12 +224,18 @@ pub fn export_uogto_normal_form_json(
 mod tests {
     use super::*;
 
+    fn expand_curie(ctx: &Value, term: &str) -> String {
+        let (prefix, local) = term.split_once(':').expect("CURIE has colon");
+        let base = ctx[prefix].as_str().expect("prefix in @context");
+        format!("{base}{local}")
+    }
+
     fn sample_annotation() -> UogtoNormalFormAnnotation {
         UogtoNormalFormAnnotation {
             game_id: "urn:example:game:cofunding".to_owned(),
             title: "Co-funding Game".to_owned(),
             uogto_version: "0.1.0".to_owned(),
-            uogto_revision: "846d6c3".to_owned(),
+            uogto_revision: "cc0c84201929996580bb4af98774cf2145b224ae".to_owned(),
             epistemic_class: "modelled_scenario".to_owned(),
             payoff_semantics: "interval_bounded_credal_hull".to_owned(),
             players: vec![
@@ -230,22 +272,33 @@ mod tests {
     }
 
     #[test]
-    fn exports_deterministic_uogto_jsonld() {
+    fn exports_deterministic_uogto_jsonld_with_canonical_iris() {
         let ann = sample_annotation();
         let first = export_uogto_normal_form_json(&ann).expect("first export");
         let second = export_uogto_normal_form_json(&ann).expect("second export");
         assert_eq!(first, second);
 
         let parsed: Value = serde_json::from_str(&first).expect("valid json");
-        assert_eq!(parsed["@type"], "uogto:NormalFormGame");
+        let ctx = &parsed["@context"];
+        assert_eq!(
+            expand_curie(ctx, parsed["@type"].as_str().expect("type")),
+            "https://w3id.org/uogto/core#NormalFormGame"
+        );
+        assert_eq!(
+            expand_curie(ctx, "uogto:hasPlayer"),
+            "https://w3id.org/uogto/core#hasPlayer"
+        );
+        assert_eq!(
+            expand_curie(ctx, "paignia:epistemicClass"),
+            "https://github.com/edithatogo/paignia#epistemicClass"
+        );
         assert_eq!(parsed["@id"], ann.game_id);
-        assert_eq!(parsed["@context"]["uogto"], UOGTO_CONTEXT_URL);
-        assert_eq!(parsed["@context"]["dcterms"], DCTERMS_CONTEXT_URL);
-        assert_eq!(parsed["uogto:players"].as_array().map(Vec::len), Some(2));
+        assert_eq!(parsed["uogto:hasPlayer"].as_array().map(Vec::len), Some(2));
+        assert!(parsed.get("uogto:players").is_none());
     }
 
     #[test]
-    fn rejects_invalid_text_and_control_chars() {
+    fn rejects_invalid_text_and_invalid_iris() {
         let mut blank = sample_annotation();
         blank.title = "   ".to_owned();
         assert_eq!(
@@ -253,11 +306,25 @@ mod tests {
             Err(UogtoExportError::InvalidText { field: "title" })
         );
 
+        let mut space_id = sample_annotation();
+        space_id.game_id = "urn:example:bad id".to_owned();
+        assert_eq!(
+            export_uogto_normal_form_value(&space_id),
+            Err(UogtoExportError::InvalidIri { field: "game_id" })
+        );
+
+        let mut no_scheme = sample_annotation();
+        no_scheme.players[0].id = "not-an-iri".to_owned();
+        assert_eq!(
+            export_uogto_normal_form_value(&no_scheme),
+            Err(UogtoExportError::InvalidIri { field: "player.id" })
+        );
+
         let mut ctrl = sample_annotation();
-        ctrl.game_id = "urn:bad\nid".to_owned();
+        ctrl.players[0].actions[0].id = "urn:bad\nid".to_owned();
         assert_eq!(
             export_uogto_normal_form_value(&ctrl),
-            Err(UogtoExportError::InvalidText { field: "game_id" })
+            Err(UogtoExportError::InvalidIri { field: "action.id" })
         );
     }
 

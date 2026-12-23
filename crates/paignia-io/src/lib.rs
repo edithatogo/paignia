@@ -9,7 +9,7 @@ pub use profiles::{solve_profile_json, ProfileError, DISCOUNTED_PROFILE, NORMAL_
 pub use uogto_jsonld::{
     export_uogto_normal_form_json, export_uogto_normal_form_value, UogtoActionSpec,
     UogtoExportError, UogtoNormalFormAnnotation, UogtoPlayerSpec, DCTERMS_CONTEXT_URL,
-    UOGTO_CONTEXT_URL,
+    PAIGNIA_CONTEXT_URL, UOGTO_CONTEXT_URL,
 };
 
 use std::collections::{btree_map::Entry, BTreeMap};
