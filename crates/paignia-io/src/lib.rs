@@ -4,7 +4,13 @@
 //! bindings against its source. The solver and graph validation are native.
 
 mod profiles;
+mod uogto_jsonld;
 pub use profiles::{solve_profile_json, ProfileError, DISCOUNTED_PROFILE, NORMAL_FORM_PROFILE};
+pub use uogto_jsonld::{
+    export_uogto_normal_form_json, export_uogto_normal_form_value, UogtoActionSpec,
+    UogtoExportError, UogtoNormalFormAnnotation, UogtoPlayerSpec, DCTERMS_CONTEXT_URL,
+    UOGTO_CONTEXT_URL,
+};
 
 use std::collections::{btree_map::Entry, BTreeMap};
 
